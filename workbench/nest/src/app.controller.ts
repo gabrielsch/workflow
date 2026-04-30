@@ -1,4 +1,10 @@
 import { Body, Controller, Post } from '@nestjs/common';
+import { start } from 'workflow/api';
+
+import {
+  nestedNestToolAgentWorkflow,
+  topLevelStepToolAgentWorkflow,
+} from './workflows/nest-durable-agent-tools.js';
 
 @Controller('api')
 export class AppController {
@@ -18,5 +24,29 @@ export class AppController {
     console.log(`add(${x}, ${y}) = ${result}`);
 
     return { result };
+  }
+
+  @Post('start-nested-nest-tool-agent')
+  async startNestedNestToolAgent(@Body() body: { city?: string }) {
+    const run = await start(nestedNestToolAgentWorkflow, [
+      body.city ?? 'London',
+    ]);
+
+    return {
+      runId: run.runId,
+      result: await run.returnValue,
+    };
+  }
+
+  @Post('start-top-level-step-tool-agent')
+  async startTopLevelStepToolAgent(@Body() body: { city?: string }) {
+    const run = await start(topLevelStepToolAgentWorkflow, [
+      body.city ?? 'London',
+    ]);
+
+    return {
+      runId: run.runId,
+      result: await run.returnValue,
+    };
   }
 }
